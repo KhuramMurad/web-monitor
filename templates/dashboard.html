@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Opportunity Radar</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #18212f;
+        --muted: #647086;
+        --line: #d9dee8;
+        --bg: #f7f8fb;
+        --panel: #ffffff;
+        --accent: #126b5f;
+        --warn: #9a5b00;
+        --new: #164ea6;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      header, main { max-width: 1180px; margin: 0 auto; padding: 24px; }
+      header { padding-top: 34px; }
+      h1 { margin: 0 0 8px; font-size: clamp(32px, 5vw, 56px); line-height: 1; letter-spacing: 0; }
+      p { color: var(--muted); margin: 0; }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        margin: 24px 0;
+      }
+      .stat, .toolbar, .table-wrap, .cloud-panel, .history-panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .stat { padding: 16px; }
+      .stat strong { display: block; font-size: 28px; }
+      .stat span { color: var(--muted); font-size: 14px; }
+      .toolbar {
+        display: grid;
+        grid-template-columns: 1fr repeat(3, minmax(120px, 170px));
+        gap: 10px;
+        padding: 12px;
+        margin-bottom: 14px;
+      }
+      input, select {
+        width: 100%;
+        min-height: 40px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 0 10px;
+        background: #fff;
+        color: var(--ink);
+      }
+      table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+      th, td { padding: 13px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+      th { font-size: 12px; color: var(--muted); text-transform: uppercase; }
+      td { font-size: 14px; overflow-wrap: anywhere; }
+      a { color: var(--accent); font-weight: 650; text-decoration: none; }
+      .tag {
+        display: inline-block;
+        margin: 3px 4px 0 0;
+        padding: 3px 7px;
+        border-radius: 999px;
+        background: #e9f2f0;
+        color: #14554d;
+        font-size: 12px;
+      }
+      .status {
+        display: inline-block;
+        min-width: 86px;
+        text-align: center;
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: #eef1f5;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .status.new { background: #e8f0ff; color: var(--new); }
+      .status.updated { background: #e9f6ef; color: var(--accent); }
+      .status.closing_soon { background: #fff2dc; color: var(--warn); }
+      .status.expired, .status.removed { background: #f6e8e8; color: #8c2f2f; }
+      .meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
+      .cloud-panel {
+        display: grid;
+        grid-template-columns: minmax(220px, 1.2fr) repeat(4, minmax(120px, 1fr));
+        gap: 12px;
+        padding: 16px;
+        margin-bottom: 14px;
+      }
+      .cloud-item span, .history-panel span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+      }
+      .cloud-item strong {
+        display: block;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+      }
+      .history-panel { padding: 16px; margin-bottom: 14px; }
+      .history-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .history-run {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 10px;
+        background: #fbfcfe;
+      }
+      .history-run strong { display: block; overflow-wrap: anywhere; }
+      @media (max-width: 760px) {
+        header, main { padding: 18px; }
+        .toolbar { grid-template-columns: 1fr; }
+        .cloud-panel { grid-template-columns: 1fr; }
+        .table-wrap { overflow-x: auto; }
+        table { min-width: 820px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Student Opportunity Radar</h1>
+      <p>Scholarships, internships, hackathons, and student programs monitored for useful changes.</p>
+    </header>
+    <main>
+      <section class="stats" aria-label="Crawl summary">
+        <div class="stat"><strong>{{ run.counts.new | default(0) }}</strong><span>New</span></div>
+        <div class="stat"><strong>{{ run.counts.updated | default(0) }}</strong><span>Updated</span></div>
+        <div class="stat"><strong>{{ run.counts.closing_soon | default(0) }}</strong><span>Closing soon</span></div>
+        <div class="stat"><strong>{{ run.counts.removed | default(0) }}</strong><span>Removed</span></div>
+        <div class="stat"><strong>{{ run.items_checked | default(items|length) }}</strong><span>Items checked</span></div>
+        <div class="stat"><strong>{{ run.sources | default(0) }}</strong><span>Sources</span></div>
+        <div class="stat"><strong>{{ run.failures | default(0) }}</strong><span>Failures</span></div>
+      </section>
+
+      <section class="cloud-panel" aria-label="Zyte job status">
+        <div class="cloud-item">
+          <span>Runtime</span>
+          <strong>{{ run.runtime | default("Local") }}</strong>
+        </div>
+        <div class="cloud-item">
+          <span>Zyte Project</span>
+          <strong>{{ run.zyte.project_id or "Not linked" }}</strong>
+        </div>
+        <div class="cloud-item">
+          <span>Latest Job</span>
+          <strong>{{ run.zyte.job_id or "Local preview" }}</strong>
+        </div>
+        <div class="cloud-item">
+          <span>Unit Usage</span>
+          <strong>{% if run.zyte.unit_count %}{{ run.zyte.unit_count }} unit{% else %}N/A{% endif %}</strong>
+        </div>
+        <div class="cloud-item">
+          <span>Last Crawl</span>
+          <strong>{{ run.last_crawl_at or run.last_crawl }}</strong>
+        </div>
+      </section>
+
+      {% if crawl_history %}
+        <section class="history-panel" aria-label="Recent crawl history">
+          <span>Recent runs</span>
+          <div class="history-list">
+            {% for history in crawl_history %}
+              <div class="history-run">
+                <strong>{{ history.zyte_job_id or history.run_id }}</strong>
+                <div class="meta">{{ history.runtime }} · {{ history.items_checked }} items · {{ history.last_crawl_at }}</div>
+                <div class="meta">
+                  New {{ history.counts.new | default(0) }},
+                  Updated {{ history.counts.updated | default(0) }},
+                  Closing {{ history.counts.closing_soon | default(0) }},
+                  Removed {{ history.counts.removed | default(0) }}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      <section class="toolbar" aria-label="Filters">
+        <input id="search" type="search" placeholder="Search opportunities">
+        <select id="status">
+          <option value="">Any status</option>
+          <option value="new">New</option>
+          <option value="updated">Updated</option>
+          <option value="closing_soon">Closing soon</option>
+          <option value="unchanged">Unchanged</option>
+        </select>
+        <select id="type">
+          <option value="">Any type</option>
+          <option value="scholarship">Scholarship</option>
+          <option value="internship">Internship</option>
+          <option value="hackathon">Hackathon</option>
+          <option value="developer_credits">Developer credits</option>
+        </select>
+        <select id="tag">
+          <option value="">Any tag</option>
+          <option value="CS">CS</option>
+          <option value="Developer Tools">Developer Tools</option>
+          <option value="Fully Funded">Fully Funded</option>
+          <option value="Hackathon">Hackathon</option>
+          <option value="Research">Research</option>
+          <option value="Student">Student</option>
+        </select>
+      </section>
+
+      <section class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 31%">Opportunity</th>
+              <th style="width: 14%">Type</th>
+              <th style="width: 14%">Deadline</th>
+              <th style="width: 13%">Status</th>
+              <th style="width: 18%">Tags</th>
+              <th style="width: 10%">Source</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            {% for item in items %}
+              <tr data-status="{{ item.status }}" data-type="{{ item.type }}" data-tags="{{ item.tags | join(' ') }}" data-search="{{ (item.title ~ ' ' ~ item.organization ~ ' ' ~ item.source ~ ' ' ~ item.tags | join(' ')) | lower }}">
+                <td>
+                  <a href="{{ item.url }}" target="_blank" rel="noreferrer">{{ item.title }}</a>
+                  <div class="meta">{{ item.organization }} · {{ item.location }}</div>
+                  {% if item.changed_fields %}
+                    <div class="meta">Changed: {{ item.changed_fields | join(", ") }}</div>
+                  {% endif %}
+                </td>
+                <td>{{ item.type | replace('_', ' ') | title }}</td>
+                <td>{{ item.deadline or "Unknown" }}<div class="meta">{{ item.deadline_confidence }} confidence</div></td>
+                <td><span class="status {{ item.status }}">{{ item.status | replace('_', ' ') }}</span></td>
+                <td>{% for tag in item.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</td>
+                <td>{{ item.source }}<div class="meta">Seen {{ item.last_seen }}</div></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </main>
+    <script>
+      const filters = ["search", "status", "type", "tag"].map((id) => document.getElementById(id));
+      const rows = Array.from(document.querySelectorAll("#rows tr"));
+      function applyFilters() {
+        const search = document.getElementById("search").value.trim().toLowerCase();
+        const status = document.getElementById("status").value;
+        const type = document.getElementById("type").value;
+        const tag = document.getElementById("tag").value;
+        rows.forEach((row) => {
+          const visible =
+            (!search || row.dataset.search.includes(search)) &&
+            (!status || row.dataset.status === status) &&
+            (!type || row.dataset.type === type) &&
+            (!tag || row.dataset.tags.includes(tag));
+          row.hidden = !visible;
+        });
+      }
+      filters.forEach((filter) => filter.addEventListener("input", applyFilters));
+    </script>
+  </body>
+</html>

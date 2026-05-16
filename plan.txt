@@ -1,0 +1,148 @@
+Yes. The standout move is: **build a public “Open Web Intelligence Monitor” using your free Scrapy Cloud unit.**
+
+Instead of another demo scraper, make a small system that tracks something useful over time, publishes clean data, and shows what changed.
+
+**Project Idea: Scholarship & Student Opportunity Radar**
+
+Use Scrapy Cloud to run scheduled crawlers that monitor pages for:
+
+- Scholarships
+- Internships
+- Research programs
+- Student grants
+- Hackathons
+- Fellowships
+- Free developer/cloud credits
+- University deadlines
+
+Then build a dashboard that shows:
+
+- New opportunities today
+- Deadlines coming soon
+- Country/remote eligibility
+- Tags like `AI`, `Cybersecurity`, `Research`, `Undergraduate`, `Fully Funded`
+- “Recently changed” listings
+- Email/Discord/Telegram alerts
+
+Why this stands out:
+- It helps students directly.
+- It uses cloud scheduling meaningfully.
+- It demonstrates scraping, data cleaning, change detection, automation, and frontend skills.
+- It is portfolio-worthy because the output is useful, not just technical.
+
+A strong version could look like:
+
+```text
+Scrapy Cloud scheduled spiders
+        ↓
+Normalize opportunity data
+        ↓
+Store JSON snapshots
+        ↓
+Detect new/changed/deadline-soon items
+        ↓
+Public dashboard + weekly digest
+```
+
+Example sources you could monitor:
+- University scholarship pages
+- GitHub Student Developer Pack updates
+- MLH hackathons
+- Google student programs
+- Microsoft student programs
+- CERN summer student programs
+- DAAD scholarships
+- Erasmus opportunities
+- Local university admissions/scholarship pages
+
+Features that would make it shine:
+
+1. **Change Detection**
+Show:
+
+```text
+New: 12 opportunities
+Updated: 3 deadlines changed
+Closing soon: 8 within 14 days
+```
+
+2. **Trust Score**
+Each listing includes:
+- Source URL
+- Last checked date
+- Deadline confidence
+- Whether it was newly found or updated
+
+3. **Student-Friendly Filters**
+Filters like:
+- Fully funded
+- Remote
+- Undergraduate
+- Pakistan eligible
+- No application fee
+- CS/AI related
+- Deadline this month
+
+4. **Cloud Job Transparency**
+Add a page:
+
+```text
+Last crawl: Apr 27, 2026
+Items checked: 342
+Sources: 18
+Failures: 1
+```
+
+5. **Digest Generator**
+Generate a weekly Markdown digest:
+
+```md
+# Student Opportunity Radar - Weekly Digest
+
+## New This Week
+...
+## Closing Soon
+...
+```
+
+You can post it on GitHub, LinkedIn, Discord, or a newsletter.
+
+**Why It Uses Your Free Unit Well**
+A free Scrapy Cloud unit is perfect for scheduled, lightweight monitoring. You do not need huge scraping volume. You need reliability, repeat runs, logs, and automation.
+
+**Portfolio Pitch**
+You could describe it as:
+
+> A Scrapy Cloud-powered monitor that tracks student scholarships, internships, and developer opportunities, detects changes over time, and publishes a searchable dashboard with deadline alerts.
+
+That sounds much stronger than “I scraped a books website.”
+
+**MVP Scope**
+Start with 3 to 5 sources only:
+
+- MLH hackathons
+- GitHub Student Developer Pack benefits page
+- Google student programs
+- Microsoft student programs
+- One local scholarship page
+
+Fields:
+
+```json
+{
+  "title": "...",
+  "organization": "...",
+  "type": "scholarship | internship | hackathon | grant",
+  "deadline": "...",
+  "location": "...",
+  "eligibility": "...",
+  "url": "...",
+  "source": "...",
+  "last_seen": "...",
+  "first_seen": "...",
+  "status": "new | updated | unchanged | closing_soon"
+}
+```
+
+My recommendation: build **Student Opportunity Radar**. It is useful, ethical, technically impressive, and very aligned with your GitHub Student Developer Pack story.
+

@@ -1,0 +1,5 @@
+# Scrapy Cloud stacks already include Scrapy. Keep this file focused on
+# project-level dependencies used by the spider and helper scripts.
+jinja2>=3.1,<4
+python-dateutil>=2.9,<3
+scrapy-zyte-api>=0.33,<1

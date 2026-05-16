@@ -1,0 +1,9 @@
+# Zyte Scrapy Cloud deployment config.
+#
+# Replace 000000 with your numeric Zyte Scrapy Cloud project ID, or deploy with:
+#   shub deploy <PROJECT_ID>
+projects:
+  default: 000000
+
+stacks:
+  default: scrapy:2.14-20260217
